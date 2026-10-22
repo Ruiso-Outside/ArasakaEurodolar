@@ -1,0 +1,13 @@
+{
+  "name": "piphin-financas",
+  "productName": "Piphin Finanças",
+  "version": "1.0.0",
+  "description": "Piphin Finanças: finanças pessoais e da empresa, com carteiras separadas; módulo do Piphin Hub",
+  "author": "Piphin Studio",
+  "private": true,
+  "scripts": {
+    "icons": "node scripts/make-icons.js",
+    "icon": "node scripts/run-electron.js scripts/make-icon.js",
+    "module": "node scripts/make-module.js"
+  }
+}

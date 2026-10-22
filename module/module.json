@@ -1,0 +1,33 @@
+{
+  "id": "financas",
+  "name": "Piphin Finanças",
+  "version": "0.0.0",
+  "description": "Finanças pessoais e da empresa em carteiras separadas: contas, cartões e faturas, contas a pagar e receber, orçamentos, metas, DRE e limite do MEI, importação de extrato, lançamento rápido em português e senha opcional.",
+  "main": "backend.js",
+  "ui": "web/index.html",
+  "icon": "icons/financas.png",
+  "accent": "#eab308",
+  "minHub": "1.4.0",
+  "tools": [
+    {
+      "name": "finance_overview",
+      "title": "Resumo das finanças",
+      "readOnly": true,
+      "description": "Resumo das carteiras do Piphin Finanças (pessoal e empresa): saldo, receitas e despesas do mês, maiores gastos por categoria, contas a pagar/receber dos próximos 7 dias, orçamentos, metas, gastos fixos e assinaturas; para empresa, DRE do mês e limite do MEI. Valores em reais. Não dê recomendação de investimento.",
+      "input": { "type": "object", "properties": { "wallet": { "type": "string", "description": "Nome da carteira (opcional; sem ele, todas)" }, "month": { "type": "string", "description": "Mês AAAA-MM (padrão: o atual)" } } }
+    },
+    {
+      "name": "list_transactions",
+      "title": "Ver lançamentos",
+      "readOnly": true,
+      "description": "Lista lançamentos de uma carteira, com busca por texto (descrição ou categoria) e filtro por mês.",
+      "input": { "type": "object", "properties": { "wallet": { "type": "string" }, "month": { "type": "string", "description": "AAAA-MM" }, "query": { "type": "string" }, "limit": { "type": "integer", "minimum": 1, "maximum": 200 } } }
+    },
+    {
+      "name": "add_transaction",
+      "title": "Lançar receita ou despesa",
+      "description": "Lança uma receita ou despesa a partir de uma frase em português, como no lançamento rápido do app: \"mercado 120,50 ontem\", \"+ salário 3500 dia 5\", \"tv 2000 em 10x no nubank\", \"netflix 55,90 todo mês\". A pessoa confirma numa janela antes.",
+      "input": { "type": "object", "properties": { "text": { "type": "string", "description": "A frase do lançamento" }, "wallet": { "type": "string", "description": "Nome da carteira (opcional)" }, "category": { "type": "string", "description": "Nome da categoria (opcional)" } }, "required": ["text"] }
+    }
+  ]
+}

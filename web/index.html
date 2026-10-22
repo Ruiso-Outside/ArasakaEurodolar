@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: piphin:; style-src 'self' 'unsafe-inline' piphin:; script-src 'self'; font-src 'self' data: piphin:">
+  <title>Piphin Finanças</title>
+  <link rel="stylesheet" href="piphin://ui/kit.css">
+  <link rel="stylesheet" href="icons.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="in-hub">
+  <div class="app" id="app">
+    <aside class="side">
+      <button class="wallet-btn" id="walletBtn"></button>
+      <nav id="nav">
+        <button data-view="overview"><i class="i i-chart-pie"></i>Visão geral</button>
+        <button data-view="tx"><i class="i i-list"></i>Lançamentos</button>
+        <button data-view="agenda"><i class="i i-calendar-clock"></i><span data-biz="A pagar e receber" data-pers="Contas a pagar">Contas a pagar</span><em id="nAgenda"></em></button>
+        <button data-view="cards"><i class="i i-credit-card"></i>Cartões</button>
+        <button data-view="budgets"><i class="i i-target"></i>Orçamentos e metas</button>
+        <button data-view="reports"><i class="i i-chart-column"></i>Relatórios</button>
+        <button data-view="tools"><i class="i i-calculator"></i>Ferramentas</button>
+        <button data-view="settings"><i class="i i-settings"></i>Ajustes</button>
+      </nav>
+      <div class="side-foot"><button class="btn sm ghost" id="allBtn"><i class="i i-layers"></i>Todas as carteiras</button><button class="btn icon ghost sm" id="lockBtn" title="Trancar com a senha" hidden><i class="i i-lock"></i></button></div>
+    </aside>
+    <section class="main">
+      <header class="top">
+        <div class="month"><button class="btn icon ghost sm" id="prevM"><i class="i i-chevron-left"></i></button><b id="monthLbl"></b><button class="btn icon ghost sm" id="nextM"><i class="i i-chevron-right"></i></button></div>
+        <form class="quick" id="quick"><i class="i i-sparkles"></i><input id="quickIn" placeholder='Lançamento rápido: "mercado 120,50 ontem", "+ salário 3500 dia 5", "tv 2000 em 10x no nubank"' autocomplete="off"><span class="qprev" id="qprev"></span></form>
+        <button class="btn primary sm" id="newTx"><i class="i i-plus"></i>Lançamento</button>
+      </header>
+      <main id="content"></main>
+    </section>
+  </div>
+  <div class="lockscreen" id="lock" hidden></div>
+  <div id="tip" class="tip" hidden></div>
+  <div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+  <div id="toasts" class="toasts"></div>
+  <script src="js/core.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
