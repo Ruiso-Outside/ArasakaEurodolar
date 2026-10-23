@@ -166,7 +166,7 @@ function meiCard(m) {
 function agRow(t) {
   const w = W(), c = Fin.catOf(w, t.cat);
   return `<div class="ag ${t.overdue ? "late" : t.dueToday ? "today" : ""}"><span class="agd">${t.overdue ? "atrasada" : t.dueToday ? "hoje" : dShort(t.date)}</span><span class="agt"><b>${esc(t.desc)}</b><em>${esc((c || {}).name || "")}</em></span>
-    <span class="amt ${t.type}">${t.type === "in" ? "+" : "−"}${brl(t.amount)}</span><button class="btn sm" data-pay="${t.id}" title="Marcar como ${t.type === "in" ? "recebida" : "paga"}"><i class="i i-check"></i>${t.type === "in" ? "Recebi" : "Paguei"}</button></div>`;
+    <span class="amt ${t.type}">${t.type === "in" ? "+" : "−"}${brl(t.amount)}</span><button class="btn sm" data-pay="${t.id}" title="${t.type === "in" ? "Marcar como recebida" : "Marcar como paga"}"><i class="i i-check"></i>${t.type === "in" ? "Recebi" : "Paguei"}</button></div>`;
 }
 function budRow(b) {
   return `<div class="bud ${b.over ? "over" : b.warn ? "warn" : ""}" data-tip="<b>${esc(b.cat.name)}</b><br>${brl(b.spent)} de ${brl(b.limit)}${b.pace > b.limit && !b.over ? "<br>No ritmo atual passa do limite" : ""}"><span class="bl"><i class="i i-${b.cat.icon}" style="color:${b.cat.color}"></i>${esc(b.cat.name)}</span>
@@ -191,7 +191,7 @@ function txRow(t, w) {
   return `<div class="tx ${t.paid ? "" : "pend"}" data-tx="${t.id}"><span class="tci" style="--c:${c ? c.color : "#64748b"}"><i class="i i-${t.type === "transfer" ? "arrow-left-right" : c ? c.icon : "tag"}"></i></span>
     <span class="tt"><b>${esc(t.desc)}</b><em>${t.type === "transfer" ? `${esc((a || {}).name)} → ${esc((to || {}).name || "outra carteira")}` : `${esc((c || {}).name || "Sem categoria")} · ${esc((a || {}).name || "?")}`}${t.recId ? ` · <i class="i i-repeat"></i>` : ""}${t.imported ? " · importado" : ""}</em></span>
     <span class="amt ${t.type}">${t.type === "in" ? "+" : t.type === "out" ? "−" : ""}${brl(t.amount)}</span>
-    <button class="chk ${t.paid ? "on" : ""}" data-toggle="${t.id}" title="${t.paid ? (t.type === "in" ? "Recebido" : "Pago") : "Pendente: clique para marcar como " + (t.type === "in" ? "recebido" : "pago")}"><i class="i i-${t.paid ? "circle-check" : "clock"}"></i></button></div>`;
+    <button class="chk ${t.paid ? "on" : ""}" data-toggle="${t.id}" title="${t.paid ? (t.type === "in" ? "Recebido" : "Pago") : (t.type === "in" ? "Pendente: clique para marcar como recebido" : "Pendente: clique para marcar como pago")}"><i class="i i-${t.paid ? "circle-check" : "clock"}"></i></button></div>`;
 }
 function txList() {
   const w = W(), f = S.f, q = Fin.norm(f.q);
@@ -233,7 +233,7 @@ function txEditor(t, preset = {}) {
         ${isNew && ty !== "transfer" ? `<label class="field"><span>Repetir</span><select id="eRec"><option value="">Não repete</option><option value="monthly">Todo mês</option><option value="weekly">Toda semana</option><option value="yearly">Todo ano</option></select></label>` : ""}
         <label class="field span2"><span>Observação</span><input id="eNote" value="${esc(t.notes || "")}" placeholder="opcional"></label>
       </div>
-      <label class="swl"><span class="switch"><input type="checkbox" id="ePaid" ${t.paid ? "checked" : ""}><span></span></span>${ty === "in" ? "Já recebido" : "Já pago"} (desmarcado fica em "a ${ty === "in" ? "receber" : "pagar"}")</label>
+      <label class="swl"><span class="switch"><input type="checkbox" id="ePaid" ${t.paid ? "checked" : ""}><span></span></span>${ty === "in" ? "Já recebido (desmarcado fica em \"a receber\")" : "Já pago (desmarcado fica em \"a pagar\")"}</label>
       ${rec ? `<p class="faint"><i class="i i-repeat"></i> Este lançamento se repete (${{ monthly: "todo mês", weekly: "toda semana", yearly: "todo ano" }[rec.freq]}). <a href="#" id="stopRec">Parar de repetir</a></p>` : ""}
       ${t.group ? `<p class="faint"><i class="i i-layers"></i> Parcela ${esc(t.inst)} de uma compra parcelada.</p>` : ""}`;
     $$("[data-ty]", box).forEach((b) => (b.onclick = () => { t = { ...grab(), type: b.dataset.ty }; if (t.type !== "transfer") t.cat = ""; draw(); }));

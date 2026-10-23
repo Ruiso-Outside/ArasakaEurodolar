@@ -15,8 +15,7 @@
   const addMonths = (s, n, day) => { const d = parseDate(s); const t = new Date(d.getFullYear(), d.getMonth() + n, 1); t.setDate(Math.min(day || d.getDate(), daysInMonth(t.getFullYear(), t.getMonth()))); return iso(t); };
   const ym = (s) => String(s).slice(0, 7);
   const ymAdd = (k, n) => { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
-  const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-  const monthName = (k, short) => { const [y, m] = k.split("-").map(Number); const n = MONTHS[m - 1]; return short ? n.slice(0, 3) + "/" + String(y).slice(2) : n + " de " + y; };
+  const monthName = (k, short) => { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1, 15); if (!short) return d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }); const n = d.toLocaleDateString("pt-BR", { month: "short" }); return (/^[a-zç]{3}.$/.test(n) ? n.slice(0, 3) : n) + "/" + String(y).slice(2); };
   const brl = (c, opts = {}) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL", ...(opts.compact ? { notation: "compact", maximumFractionDigits: 1 } : {}) });
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
   // "1.234,56", "1234.56", "R$ 1.234", "-50" -> centavos
