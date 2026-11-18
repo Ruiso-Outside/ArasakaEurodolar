@@ -4,6 +4,21 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+
+// Pastas do usuário: no Linux seguem o idioma do sistema (~/Imagens, ~/Músicas...) pelo user-dirs.dirs.
+// Se a pasta em inglês já existe (sistema em inglês ou dados de antes), continua nela.
+function userDir(name) { // "Pictures" | "Videos" | "Music" | "Documents" | "Downloads" | "Desktop"
+  const home = os.homedir(), en = path.join(home, name);
+  if (process.platform !== "linux" || fs.existsSync(en)) return en;
+  const key = { Pictures: "PICTURES", Videos: "VIDEOS", Music: "MUSIC", Documents: "DOCUMENTS", Downloads: "DOWNLOAD", Desktop: "DESKTOP" }[name];
+  try {
+    const cfg = fs.readFileSync(path.join(process.env.XDG_CONFIG_HOME || path.join(home, ".config"), "user-dirs.dirs"), "utf8");
+    const m = new RegExp(`^XDG_${key}_DIR="(.+)"`, "m").exec(cfg);
+    const d = m && m[1].replace(/^\$HOME/, home);
+    if (d && path.isAbsolute(d) && d !== home) return d;
+  } catch { /* sem user-dirs.dirs */ }
+  return en;
+}
 const crypto = require("crypto");
 
 exports.activate = (ctx) => {
@@ -79,7 +94,7 @@ exports.activate = (ctx) => {
   });
   ctx.handle("export", async () => {
     need();
-    const f = await ctx.host.saveDialog({ title: "Exportar tudo (cópia de segurança)", defaultPath: path.join(os.homedir(), "Documents", `piphin-financas-${F.today()}.json`), filters: [{ name: "Cópia do Piphin Finanças", extensions: ["json"] }] });
+    const f = await ctx.host.saveDialog({ title: "Exportar tudo (cópia de segurança)", defaultPath: path.join(userDir("Documents"), `piphin-financas-${F.today()}.json`), filters: [{ name: "Cópia do Piphin Finanças", extensions: ["json"] }] });
     if (!f) return null; fs.writeFileSync(f, JSON.stringify(db, null, 1)); return f;
   });
   ctx.handle("import-backup", async () => {
@@ -100,7 +115,7 @@ exports.activate = (ctx) => {
     return { name: path.basename(r[0]), text };
   });
   ctx.handle("save-file", async (content, defaultName, ext) => {
-    const f = await ctx.host.saveDialog({ title: "Salvar", defaultPath: path.join(os.homedir(), "Documents", defaultName), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    const f = await ctx.host.saveDialog({ title: "Salvar", defaultPath: path.join(userDir("Documents"), defaultName), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
     if (!f) return null; fs.writeFileSync(f, (ext === "csv" ? "﻿" : "") + content, "utf8"); return f;
   });
   ctx.handle("show-file", (f) => ctx.host.showItem(f));
