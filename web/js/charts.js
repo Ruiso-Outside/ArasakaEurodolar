@@ -2,7 +2,7 @@
 // Cores validadas para daltonismo no fundo escuro do Hub: receita #0d9488, despesa #e11d48; série única no dourado do módulo.
 (function (root) {
   "use strict";
-  const IN = "#0d9488", OUT = "#e11d48", ONE = "#eab308";
+  const IN = "#0d9488", OUT = "#e11d48", ONE = "#ff0000";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // colunas agrupadas: [{ label, a, b, tip }] (a = receita, b = despesa)
   function columns(rows, { height = 170, fmt, labels = ["Receitas", "Despesas"] } = {}) {

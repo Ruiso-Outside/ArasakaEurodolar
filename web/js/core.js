@@ -36,16 +36,16 @@
       ? [["Vendas", "store", "#22c55e"], ["Serviços", "briefcase", "#14b8a6"], ["Outras receitas", "coins", "#84cc16"]]
       : [["Salário", "banknote", "#22c55e"], ["Freelance e extras", "laptop", "#14b8a6"], ["Rendimentos", "trending-up", "#84cc16"], ["Reembolsos", "undo-2", "#06b6d4"], ["Outras receitas", "coins", "#10b981"]];
     const exp = type === "business"
-      ? [["Impostos (DAS/Simples)", "landmark", "#ef4444"], ["Fornecedores e mercadorias", "package", "#f97316"], ["Folha de pagamento", "users", "#f59e0b"], ["Pró-labore", "hand-coins", "#eab308"],
-        ["Aluguel e condomínio", "building-2", "#a855f7"], ["Marketing", "megaphone", "#ec4899"], ["Software e assinaturas", "laptop", "#6366f1"], ["Contador", "calculator", "#8b5cf6"],
+      ? [["Impostos (DAS/Simples)", "landmark", "#ef4444"], ["Fornecedores e mercadorias", "package", "#f97316"], ["Folha de pagamento", "users", "#f59e0b"], ["Pró-labore", "hand-coins", "#ff0000"],
+        ["Aluguel e condomínio", "building-2", "#ff2a2a"], ["Marketing", "megaphone", "#ec4899"], ["Software e assinaturas", "laptop", "#6366f1"], ["Contador", "calculator", "#ff0000"],
         ["Taxas e maquininha", "credit-card", "#64748b"], ["Equipamentos", "hammer", "#0ea5e9"], ["Frete e transporte", "bus", "#06b6d4"], ["Outras despesas", "receipt", "#94a3b8"]]
-      : [["Moradia", "home", "#a855f7"], ["Mercado", "shopping-cart", "#f97316"], ["Restaurantes e delivery", "utensils", "#ef4444"], ["Transporte", "car", "#0ea5e9"], ["Contas da casa", "zap", "#eab308"],
-        ["Saúde", "heart-pulse", "#f43f5e"], ["Educação", "graduation-cap", "#6366f1"], ["Lazer", "gamepad-2", "#ec4899"], ["Compras", "shopping-bag", "#d946ef"], ["Assinaturas", "tv", "#8b5cf6"],
+      : [["Moradia", "home", "#ff2a2a"], ["Mercado", "shopping-cart", "#f97316"], ["Restaurantes e delivery", "utensils", "#ef4444"], ["Transporte", "car", "#0ea5e9"], ["Contas da casa", "zap", "#ff0000"],
+        ["Saúde", "heart-pulse", "#f43f5e"], ["Educação", "graduation-cap", "#6366f1"], ["Lazer", "gamepad-2", "#ec4899"], ["Compras", "shopping-bag", "#d946ef"], ["Assinaturas", "tv", "#ff0000"],
         ["Impostos e taxas", "landmark", "#64748b"], ["Pets", "paw-print", "#f59e0b"], ["Viagem", "plane", "#06b6d4"], ["Presentes e doações", "gift", "#14b8a6"], ["Outras despesas", "receipt", "#94a3b8"]];
     return [...inc.map(([n, i, c]) => C(n, i, c, "in")), ...exp.map(([n, i, c]) => C(n, i, c, "out"))];
   }
   function newWallet(name, type = "personal", opts = {}) {
-    const w = { id: uid(), name, type, biz: type === "business" ? opts.biz || "mei" : null, color: opts.color || (type === "business" ? "#3b82f6" : "#eab308"), created: today(),
+    const w = { id: uid(), name, type, biz: type === "business" ? opts.biz || "mei" : null, color: opts.color || (type === "business" ? "#3b82f6" : "#ff0000"), created: today(),
       accounts: [{ id: uid(), name: type === "business" ? "Conta PJ" : "Conta corrente", kind: "bank", initial: 0, color: "#22c55e" }],
       categories: defaultCategories(type), tx: [], recurrences: [], budgets: {}, goals: [], contacts: [], rules: [], settings: { meiLimit: 8100000 } };
     w.accounts.push({ id: uid(), name: "Dinheiro", kind: "cash", initial: 0, color: "#84cc16" });
@@ -383,7 +383,7 @@
   // ---------------------------------------------------------------- dados de exemplo (para conhecer o app)
   function demo() {
     const p = newWallet("Pessoal", "personal"), b = newWallet("Minha Loja (MEI)", "business", { biz: "mei" });
-    const card = { id: uid(), name: "Nubank", kind: "card", initial: 0, closeDay: 3, dueDay: 10, limit: 800000, color: "#8b5cf6" };
+    const card = { id: uid(), name: "Nubank", kind: "card", initial: 0, closeDay: 3, dueDay: 10, limit: 800000, color: "#ff0000" };
     p.accounts[0].name = "Banco Inter"; p.accounts[0].initial = 250000; p.accounts.push(card, { id: uid(), name: "Poupança", kind: "savings", initial: 800000, color: "#14b8a6" });
     b.accounts[0].initial = 420000;
     const cid = (w, k) => catByName(w, k).id, bank = p.accounts[0].id, rnd = (a, z) => Math.round(a + Math.random() * (z - a));

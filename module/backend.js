@@ -55,7 +55,7 @@ exports.activate = (ctx) => {
   }
   load();
   const locked = () => !db;
-  const need = () => { if (locked()) throw new Error("O Piphin Finanças está trancado com senha: abra o módulo e digite a senha"); };
+  const need = () => { if (locked()) throw new Error("O Arasaka Eurodólar está trancado com senha: abra o módulo e digite a senha"); };
 
   // ---------------------------------------------------------------- chamadas da tela
   ctx.handle("status", () => ({ locked: locked(), vault: hasVault() || !!key, empty: !locked() && !db.wallets.length, backups: fs.existsSync(BACKUPS) ? fs.readdirSync(BACKUPS).length : 0 }));
@@ -84,10 +84,10 @@ exports.activate = (ctx) => {
   });
   ctx.handle("import-backup", async () => {
     need();
-    const r = await ctx.host.openDialog({ title: "Importar uma cópia do Piphin Finanças", properties: ["openFile"], filters: [{ name: "Cópia", extensions: ["json"] }] });
+    const r = await ctx.host.openDialog({ title: "Importar uma cópia do Arasaka Eurodólar", properties: ["openFile"], filters: [{ name: "Cópia", extensions: ["json"] }] });
     if (!r || !r[0]) return null;
     const next = JSON.parse(fs.readFileSync(r[0], "utf8"));
-    if (!next || !Array.isArray(next.wallets)) throw new Error("Esse arquivo não é uma cópia do Piphin Finanças");
+    if (!next || !Array.isArray(next.wallets)) throw new Error("Esse arquivo não é uma cópia do Arasaka Eurodólar");
     try { backup(); } catch { /* sem cópia */ }
     db = next; save(); return db;
   });
@@ -162,7 +162,7 @@ exports.activate = (ctx) => {
     const p = F.quickParse(w, text);
     if (!p.ok) throw new Error("Não entendi o valor. Exemplo: \"mercado 120,50 ontem\"");
     if (a.category) { const c = F.catByName(w, a.category, p.type); if (c) p.cat = c.id; }
-    const resp = await ctx.host.messageBox({ message: `A IA quer lançar ${p.type === "in" ? "uma receita" : "uma despesa"} no Piphin Finanças`, detail: `${p.desc} · ${F.brl(p.amount)}${p.installments > 1 ? ` em ${p.installments}x` : ""}\n${p.date.split("-").reverse().join("/")} · ${(F.catOf(w, p.cat) || {}).name || "sem categoria"} · ${(F.accOf(w, p.account) || {}).name} · carteira ${w.name}`, buttons: ["Lançar", "Cancelar"], cancelId: 1 });
+    const resp = await ctx.host.messageBox({ message: `A IA quer lançar ${p.type === "in" ? "uma receita" : "uma despesa"} no Arasaka Eurodólar`, detail: `${p.desc} · ${F.brl(p.amount)}${p.installments > 1 ? ` em ${p.installments}x` : ""}\n${p.date.split("-").reverse().join("/")} · ${(F.catOf(w, p.cat) || {}).name || "sem categoria"} · ${(F.accOf(w, p.account) || {}).name} · carteira ${w.name}`, buttons: ["Lançar", "Cancelar"], cancelId: 1 });
     if (resp !== 0) return { added: false, reason: "A pessoa não confirmou." };
     const base = { id: F.uid(), date: p.date, desc: p.desc, amount: p.amount, type: p.type, account: p.account, cat: p.cat, paid: p.paid };
     const add = p.installments > 1 ? F.installments(base, p.installments) : [base];
