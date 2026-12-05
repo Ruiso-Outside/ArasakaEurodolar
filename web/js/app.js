@@ -83,9 +83,10 @@ function render() {
 }
 function walletMenu() {
   openModal(`<h3>Carteiras</h3><div class="wlist">${S.db.wallets.map((w) => `<button class="wrow ${w.id === S.db.current ? "on" : ""}" data-w="${w.id}"><span class="wdot" style="background:${w.color}"><i class="i i-${isBiz(w) ? "briefcase" : "wallet"}"></i></span><span><b>${esc(w.name)}</b><em>${isBiz(w) ? "Empresa" : "Pessoal"} · ${brl(Fin.totals(w).cash)}</em></span>${w.id === S.db.current ? `<i class="i i-check"></i>` : ""}</button>`).join("")}</div>
-    <div class="modal-actions"><button class="btn" data-new="personal"><i class="i i-wallet"></i>Nova pessoal</button><button class="btn" data-new="business"><i class="i i-briefcase"></i>Nova de empresa</button><button class="btn primary" data-n>Fechar</button></div>`);
+    <div class="modal-actions"><button class="btn" data-new="personal"><i class="i i-wallet"></i>Nova pessoal</button><button class="btn" data-new="business"><i class="i i-briefcase"></i>Nova de empresa</button><button class="btn ghost" data-goset><i class="i i-settings"></i>Ajustes</button><button class="btn primary" data-n>Fechar</button></div>`);
   $$("[data-w]", box).forEach((b) => (b.onclick = () => { S.db.current = b.dataset.w; S.all = false; closeModal(); persist(); render(); }));
   $$("[data-new]", box).forEach((b) => (b.onclick = () => newWalletDlg(b.dataset.new)));
+  box.querySelector("[data-goset]").onclick = () => { closeModal(); go("settings"); };
   box.querySelector("[data-n]").onclick = closeModal;
 }
 function newWalletDlg(type) {
@@ -586,7 +587,14 @@ $("#content").addEventListener("click", guard(async (e) => {
       box.querySelector("[data-n]").onclick = closeModal; box.querySelector("[data-y]").onclick = () => { if ($("#kn").value.trim()) w.contacts.push({ id: Fin.uid(), name: $("#kn").value.trim(), kind: $("#kk").value }); closeModal(); changed(); }; return;
     }
     case "clear-rules": w.rules = []; return changed();
-    case "del-wallet": if (await confirmBox(`Apagar a carteira "${w.name}"?`, `Todos os ${w.tx.length} lançamentos dela somem. (Fica uma cópia em Ajustes › Voltar uma cópia, por 14 dias.)`, "Apagar", true)) { S.db.wallets = S.db.wallets.filter((x) => x.id !== w.id); S.db.current = (S.db.wallets[0] || {}).id; changed(); } return;
+    case "del-wallet": {
+      if (S.db.wallets.length < 2) return toast("Crie pelo menos outra carteira antes de apagar esta", "err");
+      const others = S.db.wallets.filter((x) => x.id !== w.id);
+      const cross = w.tx.filter((t) => t.link && others.some((o) => o.tx.some((y) => y.link === t.link)));
+      if (cross.length && !(await confirmBox(`Apagar a carteira "${w.name}"?`, `Todos os ${w.tx.length} lançamentos dela somem. ${cross.length} ${cross.length === 1 ? "lançamento está ligado" : "lançamentos estão ligados"} a transferências ou pró-labore com outra carteira, que ${cross.length === 1 ? "vai ficar" : "vão ficar"} sem a outra ponta. (Fica uma cópia em Ajustes › Voltar uma cópia, por 14 dias.)`, "Apagar", true))) return;
+      S.db.wallets = others; S.db.current = (others[0] || {}).id; S.all = false; S.view = "overview"; changed(); toast(`Carteira "${w.name}" apagada`, "ok");
+      return;
+    }
     case "import": { const f = await call("read-statement"); if (!f) return; const rows = /<OFX>|OFXHEADER|<STMTTRN>/i.test(f.text) ? Fin.parseOFX(f.text) : Fin.parseCSV(f.text); if (!rows.length) return toast("Não reconheci o formato do extrato (OFX ou CSV com data e valor)", "err"); const acc = (w.accounts.find((a) => a.kind === "bank" && !a.archived) || w.accounts[0]).id; imp = { name: f.name, rows, acc, card: false, add: Fin.importRows(w, rows, acc) }; return render(); }
     case "imp-cancel": imp = null; return render();
     case "imp-go": { w.tx.push(...imp.add); const n = imp.add.length; imp = null; S.view = "tx"; S.month = Fin.ym(today()); changed(); return toast(`${n} lançamentos importados`, "ok"); }
