@@ -1,4 +1,4 @@
-# Tesouro
+# Finanças
 
 > Antes chamado **Piphin Finanças**. Os arquivos, pastas e dados continuam com o nome antigo.
 
@@ -46,7 +46,7 @@ A tela **Todas as carteiras** mostra o patrimônio somado. O botão **Pró-labor
 - **Simuladores**: financiamento (Price e SAC) e juros compostos. São só simulações, não recomendação de investimento.
 - **Senha**: criptografia AES-256-GCM com chave derivada da senha (scrypt). Não existe recuperação.
 - **Cópias**: uma cópia automática por dia (as últimas 14), mais exportar e importar tudo.
-- **IA**: com o Oráculo, a IA:
+- **IA**: com a IA local, a IA:
   - resume as finanças (DRE e MEI, para empresa);
   - procura lançamentos;
   - **lança** receitas e despesas a partir de uma frase, com a sua confirmação.

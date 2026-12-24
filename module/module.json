@@ -1,19 +1,19 @@
 {
   "id": "financas",
-  "name": "Tesouro",
+  "name": "Finanças",
   "version": "0.0.0",
   "description": "Finanças pessoais e da empresa em carteiras separadas: contas, cartões e faturas, contas a pagar e receber, orçamentos, metas, DRE e limite do MEI, importação de extrato, lançamento rápido em português e senha opcional.",
   "main": "backend.js",
   "ui": "web/index.html",
   "icon": "icons/financas.png",
-  "accent": "#ffc94d",
+  "accent": "#2a2fff",
   "minHub": "1.4.0",
   "tools": [
     {
       "name": "finance_overview",
       "title": "Resumo das finanças",
       "readOnly": true,
-      "description": "Resumo das carteiras do Tesouro (pessoal e empresa): saldo, receitas e despesas do mês, maiores gastos por categoria, contas a pagar/receber dos próximos 7 dias, orçamentos, metas, gastos fixos e assinaturas; para empresa, DRE do mês e limite do MEI. Valores em reais. Não dê recomendação de investimento.",
+      "description": "Resumo das carteiras do Finanças (pessoal e empresa): saldo, receitas e despesas do mês, maiores gastos por categoria, contas a pagar/receber dos próximos 7 dias, orçamentos, metas, gastos fixos e assinaturas; para empresa, DRE do mês e limite do MEI. Valores em reais. Não dê recomendação de investimento.",
       "input": { "type": "object", "properties": { "wallet": { "type": "string", "description": "Nome da carteira (opcional; sem ele, todas)" }, "month": { "type": "string", "description": "Mês AAAA-MM (padrão: o atual)" } } }
     },
     {
