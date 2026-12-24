@@ -45,7 +45,11 @@ exports.activate = (ctx) => {
   }
 
   // ---------------------------------------------------------------- disco: grava num arquivo temporário e troca (não corrompe se o PC desligar no meio)
-  function writeAtomic(file, text) { const tmp = file + ".tmp"; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); }
+  function writeAtomic(file, text) {
+    const tmp = file + ".tmp", fd = fs.openSync(tmp, "w");
+    try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } // chega ao disco antes da troca
+    fs.renameSync(tmp, file);
+  }
   let lastBackupDay = null;
   function backup() {
     const src = hasVault() ? VAULT : PLAIN;
@@ -65,7 +69,18 @@ exports.activate = (ctx) => {
   }
   function load() {
     if (hasVault()) return false; // precisa da senha
-    try { db = JSON.parse(fs.readFileSync(PLAIN, "utf8")); } catch { db = empty(); }
+    const read = (f) => { const d = JSON.parse(fs.readFileSync(f, "utf8")); if (!d || !Array.isArray(d.wallets)) throw new SyntaxError("sem carteiras"); return d; };
+    try { db = read(PLAIN); }
+    catch (e) {
+      db = null;
+      if (e instanceof SyntaxError) { // arquivo estragado: guarda ao lado e volta para a cópia mais nova
+        ctx.log("financas.json estragado", e.message);
+        try { fs.copyFileSync(PLAIN, PLAIN + ".estragado"); } catch { /* sem disco */ }
+        let copies = []; try { copies = fs.readdirSync(BACKUPS).filter((f) => /^financas-.*\.json$/.test(f)).sort().reverse(); } catch { /* sem cópias */ }
+        for (const f of copies) { try { db = read(path.join(BACKUPS, f)); break; } catch { /* tenta a anterior */ } }
+      }
+      if (!db) db = empty();
+    }
     return true;
   }
   load();
