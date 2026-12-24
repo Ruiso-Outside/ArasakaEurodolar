@@ -45,7 +45,11 @@ exports.activate = (ctx) => {
   }
 
   // ---------------------------------------------------------------- disco: grava num arquivo temporário e troca (não corrompe se o PC desligar no meio)
-  function writeAtomic(file, text) { const tmp = file + ".tmp"; fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); }
+  function writeAtomic(file, text) {
+    const tmp = file + ".tmp", fd = fs.openSync(tmp, "w");
+    try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } // chega ao disco antes da troca
+    fs.renameSync(tmp, file);
+  }
   let lastBackupDay = null;
   function backup() {
     const src = hasVault() ? VAULT : PLAIN;
@@ -65,7 +69,18 @@ exports.activate = (ctx) => {
   }
   function load() {
     if (hasVault()) return false; // precisa da senha
-    try { db = JSON.parse(fs.readFileSync(PLAIN, "utf8")); } catch { db = empty(); }
+    const read = (f) => { const d = JSON.parse(fs.readFileSync(f, "utf8")); if (!d || !Array.isArray(d.wallets)) throw new SyntaxError("sem carteiras"); return d; };
+    try { db = read(PLAIN); }
+    catch (e) {
+      db = null;
+      if (e instanceof SyntaxError) { // arquivo estragado: guarda ao lado e volta para a cópia mais nova
+        ctx.log("financas.json estragado", e.message);
+        try { fs.copyFileSync(PLAIN, PLAIN + ".estragado"); } catch { /* sem disco */ }
+        let copies = []; try { copies = fs.readdirSync(BACKUPS).filter((f) => /^financas-.*\.json$/.test(f)).sort().reverse(); } catch { /* sem cópias */ }
+        for (const f of copies) { try { db = read(path.join(BACKUPS, f)); break; } catch { /* tenta a anterior */ } }
+      }
+      if (!db) db = empty();
+    }
     return true;
   }
   load();
@@ -74,7 +89,7 @@ exports.activate = (ctx) => {
 
   // ---------------------------------------------------------------- chamadas da tela
   ctx.handle("status", () => ({ locked: locked(), vault: hasVault() || !!key, empty: !locked() && !db.wallets.length, backups: fs.existsSync(BACKUPS) ? fs.readdirSync(BACKUPS).length : 0 }));
-  ctx.handle("unlock", (pw) => { const r = open(fs.readFileSync(VAULT, "utf8"), pw); db = r.db; key = r.key; salt = r.salt; checkBills(); return true; });
+  ctx.handle("unlock", (pw) => { const r = open(fs.readFileSync(VAULT, "utf8"), pw); db = r.db; key = r.key; salt = r.salt; lockBackups(); checkBills(); return true; });
   ctx.handle("lock", () => { if (!key) throw new Error("Defina uma senha primeiro"); db = null; key = null; ctx.emit("locked", true); return true; });
   ctx.handle("load", () => { need(); return db; });
   ctx.handle("save", (next) => { need(); db = next; save(); return db.updatedAt; });
@@ -82,8 +97,20 @@ exports.activate = (ctx) => {
   ctx.handle("vault-set", (pw) => {
     need();
     if (pw) { salt = crypto.randomBytes(16); key = derive(pw, salt); } else { key = null; salt = null; if (hasVault()) fs.rmSync(VAULT, { force: true }); }
-    save(); return { vault: !!key };
+    save();
+    if (key) lockBackups();
+    return { vault: !!key };
   });
+  // com senha, as cópias antigas (que estavam abertas) também são trancadas, ao criar a senha ou ao destrancar
+  function lockBackups() {
+    if (!fs.existsSync(BACKUPS)) return;
+    for (const f of fs.readdirSync(BACKUPS)) {
+      if (!/^financas-\d{4}-\d{2}-\d{2}\.json$/.test(f)) continue;
+      const src = path.join(BACKUPS, f), dst = src.replace(/\.json$/, ".cofre");
+      try { if (!fs.existsSync(dst)) writeAtomic(dst, seal(JSON.parse(fs.readFileSync(src, "utf8")))); fs.rmSync(src, { force: true }); }
+      catch (e) { ctx.log("cópia", f, e.message); }
+    }
+  }
   ctx.handle("backups", () => (fs.existsSync(BACKUPS) ? fs.readdirSync(BACKUPS).filter((f) => f.startsWith("financas-")).sort().reverse().map((f) => ({ name: f, size: fs.statSync(path.join(BACKUPS, f)).size, vault: f.endsWith(".cofre") })) : []));
   ctx.handle("restore", (name, pw) => {
     const f = path.join(BACKUPS, path.basename(name)), text = fs.readFileSync(f, "utf8");
@@ -150,6 +177,7 @@ exports.activate = (ctx) => {
 
   // ---------------------------------------------------------------- ferramentas para a IA
   const findWallet = (name) => { const n = F.norm(name || ""); return (n && (db.wallets.find((w) => F.norm(w.name) === n) || db.wallets.find((w) => F.norm(w.name).includes(n)))) || db.wallets.find((w) => w.id === db.current) || db.wallets[0]; };
+  const oneWallet = (name) => { const w = findWallet(name); if (!w) throw new Error("Ainda não há nenhuma carteira: abra o Finanças e crie a primeira"); return w; };
   const r2 = (c) => Math.round(c) / 100;
   ctx.handle("tool:finance_overview", (a = {}) => {
     need();
@@ -167,13 +195,14 @@ exports.activate = (ctx) => {
   });
   ctx.handle("tool:list_transactions", (a = {}) => {
     need();
-    const w = findWallet(a.wallet), q = F.norm(a.query || ""), month = a.month;
+    if (!db.wallets.length) return { wallet: null, count: 0, transactions: [] };
+    const w = oneWallet(a.wallet), q = F.norm(a.query || ""), month = a.month;
     const list = w.tx.filter((t) => (!month || F.ym(t.date) === month) && (!q || F.norm(t.desc).includes(q) || F.norm((F.catOf(w, t.cat) || {}).name).includes(q))).sort((x, y) => y.date.localeCompare(x.date)).slice(0, Math.min(200, a.limit || 50));
     return { wallet: w.name, count: list.length, transactions: list.map((t) => ({ date: t.date, description: t.desc, value: r2(t.amount), type: { in: "receita", out: "despesa", transfer: "transferência" }[t.type], category: (F.catOf(w, t.cat) || {}).name || null, account: (F.accOf(w, t.account) || {}).name, paid: !!t.paid })) };
   });
   ctx.handle("tool:add_transaction", async (a = {}) => {
     need();
-    const w = findWallet(a.wallet), text = a.text || `${a.type === "income" ? "+ " : ""}${a.description || ""} ${a.value || ""} ${a.date ? "dia " + a.date.split("-").reverse().join("/") : ""}`;
+    const w = oneWallet(a.wallet), text = a.text || `${a.type === "income" ? "+ " : ""}${a.description || ""} ${a.value || ""} ${a.date ? "dia " + a.date.split("-").reverse().join("/") : ""}`;
     const p = F.quickParse(w, text);
     if (!p.ok) throw new Error("Não entendi o valor. Exemplo: \"mercado 120,50 ontem\"");
     if (a.category) { const c = F.catByName(w, a.category, p.type); if (c) p.cat = c.id; }
