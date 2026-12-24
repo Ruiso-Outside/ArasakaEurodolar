@@ -9,7 +9,7 @@ const dBR = (d) => d.split("-").reverse().join("/");
 const dShort = (d) => { const t = Fin.parseDate(d); return t.toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", ""); };
 const money = (c) => (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ICONS = ["home", "shopping-cart", "utensils", "car", "zap", "heart-pulse", "graduation-cap", "gamepad-2", "shopping-bag", "tv", "landmark", "paw-print", "plane", "gift", "receipt", "banknote", "laptop", "trending-up", "undo-2", "coins", "store", "briefcase", "package", "users", "hand-coins", "building-2", "megaphone", "calculator", "credit-card", "hammer", "bus", "fuel", "wifi", "smartphone", "shirt", "baby", "dumbbell", "music", "book", "film", "coffee", "pizza", "beer", "dog", "tag", "piggy-bank", "wrench", "star"];
-const COLORS = ["#ef4444", "#f97316", "#f59e0b", "#ff0000", "#84cc16", "#22c55e", "#10b981", "#14b8a6", "#06b6d4", "#0ea5e9", "#3b82f6", "#6366f1", "#ff0000", "#ff2a2a", "#d946ef", "#ec4899", "#f43f5e", "#64748b", "#94a3b8"];
+const COLORS = ["#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16", "#22c55e", "#10b981", "#14b8a6", "#06b6d4", "#0ea5e9", "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7", "#d946ef", "#ec4899", "#f43f5e", "#64748b", "#94a3b8"];
 const ACC_KIND = { bank: ["Conta corrente", "landmark"], savings: ["Poupança / reserva", "piggy-bank"], cash: ["Dinheiro", "banknote"], card: ["Cartão de crédito", "credit-card"], invest: ["Investimentos", "trending-up"] };
 
 const S = { db: null, view: "overview", month: Fin.ym(today()), all: false, f: { q: "", acc: "", cat: "", type: "", status: "" }, vault: false };
@@ -51,7 +51,7 @@ piphin.on("locked", () => lockScreen());
 piphin.on("changed", () => boot().catch(() => {}));
 function lockScreen() {
   S.db = null; const l = $("#lock"); l.hidden = false;
-  l.innerHTML = `<form class="lockbox" id="unlockF"><div class="lic"><i class="i i-lock"></i></div><h2>Arasaka Eurodólar está trancado</h2><p>Digite a senha para abrir as suas carteiras.</p>
+  l.innerHTML = `<form class="lockbox" id="unlockF"><div class="lic"><i class="i i-lock"></i></div><h2>Tesouro está trancado</h2><p>Digite a senha para abrir as suas carteiras.</p>
     <input type="password" id="pw" placeholder="Senha" autofocus><button class="btn primary">Abrir</button><span class="faint" id="pwErr"></span></form>`;
   setTimeout(() => $("#pw").focus(), 50);
   $("#unlockF").onsubmit = guard(async (e) => { e.preventDefault(); try { await call("unlock", $("#pw").value); boot(); } catch (er) { $("#pwErr").textContent = er.message; $("#pw").select(); } });
@@ -320,7 +320,7 @@ function cards() {
   return cs.map((c) => {
     const inv = Fin.invoices(w, c.id), cur = inv.find((i) => i.status === "aberta") || inv.filter((i) => i.open > 0).slice(-1)[0];
     const owed = inv.reduce((s, i) => s + Math.max(0, i.open), 0), sel = S.inv && S.inv[c.id] ? inv.find((i) => i.key === S.inv[c.id]) : cur || inv[inv.length - 1];
-    return `<section class="panel card-p"><div class="cardhead"><div class="ccard" style="--c:${c.color || "#ff0000"}"><i class="i i-credit-card"></i><b>${esc(c.name)}</b><span>fecha dia ${c.closeDay} · vence dia ${c.dueDay}</span></div>
+    return `<section class="panel card-p"><div class="cardhead"><div class="ccard" style="--c:${c.color || "#8b5cf6"}"><i class="i i-credit-card"></i><b>${esc(c.name)}</b><span>fecha dia ${c.closeDay} · vence dia ${c.dueDay}</span></div>
       <div class="cardinfo">${c.limit ? `<div class="limit"><span>Limite usado</span><b>${brl(owed)} de ${brl(c.limit)}</b><div class="meter"><span style="width:${Math.min(100, (owed / c.limit) * 100)}%"></span></div><em>Disponível: ${brl(Math.max(0, c.limit - owed))}</em></div>` : ""}
         <div class="invtabs">${(() => { const k = Math.max(0, inv.findIndex((i) => sel && i.key === sel.key)); return inv.slice(Math.max(0, k - 2), Math.max(0, k - 2) + 7); })().map((i) => `<button class="${sel && sel.key === i.key ? "on" : ""} ${i.status}" data-inv="${c.id}|${i.key}"><b>${Fin.monthName(i.key, true)}</b><span>${brl(i.total)}</span><em>${i.status}</em></button>`).join("")}</div></div></div>
       ${sel ? `<div class="ph"><h3>Fatura de ${Fin.monthName(sel.key)} · fecha ${dBR(sel.close)} · vence ${dBR(sel.due)}</h3>${sel.open > 0 && sel.close <= today() ? `<button class="btn sm primary" data-payinv="${c.id}|${sel.key}"><i class="i i-check"></i>Pagar ${brl(sel.open)}</button>` : sel.open <= 0 ? `<span class="badge ok"><i class="i i-check"></i>paga</span>` : `<span class="faint">aberta: ainda entram compras</span>`}</div>
@@ -443,7 +443,7 @@ function settings() {
       ${w.recurrences.length ? w.recurrences.map((r) => `<div class="arow ${r.paused ? "arch" : ""}"><i class="i i-repeat"></i><span><b>${esc(r.tpl.desc)}</b><em>${{ monthly: "todo mês", weekly: "toda semana", yearly: "todo ano" }[r.freq]} · próximo ${dBR(r.next || r.start)}${r.paused ? " · parado" : ""}</em></span><b class="${r.tpl.type}">${brl(r.tpl.amount)}</b><button class="btn sm ghost" data-rec="${r.id}">${r.paused ? "Voltar" : "Parar"}</button></div>`).join("") : `<p class="faint">Nenhum. Ao lançar, escolha "Repetir: todo mês" (ou escreva "todo mês" no lançamento rápido).</p>`}</section>
     ${biz ? `<section class="panel"><div class="ph"><h3><i class="i i-users"></i>Clientes e fornecedores</h3><button class="btn sm" data-act="new-contact"><i class="i i-plus"></i>Adicionar</button></div>${w.contacts.length ? w.contacts.map((c) => `<div class="arow"><i class="i i-${c.kind === "client" ? "user" : "package"}"></i><span><b>${esc(c.name)}</b><em>${c.kind === "client" ? "Cliente" : "Fornecedor"}</em></span><button class="btn icon sm ghost" data-delcon="${c.id}"><i class="i i-trash-2"></i></button></div>`).join("") : `<p class="faint">Cadastre para ver os melhores clientes e quem está devendo.</p>`}</section>` : ""}
     <section class="panel"><h3><i class="i i-lock"></i>Senha e cópias de segurança</h3>
-      <p class="faint">${S.vault ? "Seus dados estão <b>criptografados com senha</b>. Sem a senha ninguém lê o arquivo (nem você: não existe recuperação)." : "Coloque uma senha para criptografar tudo (AES-256). Ao abrir a Central, o Arasaka Eurodólar pede a senha."}</p>
+      <p class="faint">${S.vault ? "Seus dados estão <b>criptografados com senha</b>. Sem a senha ninguém lê o arquivo (nem você: não existe recuperação)." : "Coloque uma senha para criptografar tudo (AES-256). Ao abrir a Central, o Tesouro pede a senha."}</p>
       <div class="row">${S.vault ? `<button class="btn" data-act="pw-change"><i class="i i-key-round"></i>Trocar a senha</button><button class="btn ghost" data-act="pw-off"><i class="i i-lock-open"></i>Tirar a senha</button><button class="btn ghost" data-act="lock"><i class="i i-lock"></i>Trancar agora</button>` : `<button class="btn primary" data-act="pw-on"><i class="i i-lock"></i>Colocar senha</button>`}</div>
       <p class="faint">Uma cópia é feita sozinha todo dia (as últimas 14 ficam guardadas).</p>
       <div class="row"><button class="btn sm" data-act="backups"><i class="i i-history"></i>Voltar uma cópia</button><button class="btn sm" data-act="export"><i class="i i-download"></i>Exportar tudo</button><button class="btn sm ghost" data-act="import-backup"><i class="i i-upload"></i>Importar</button></div></section>
@@ -497,7 +497,7 @@ function passwordDlg(mode) {
 }
 async function backupsDlg() {
   const list = await call("backups");
-  openModal(`<h3>Cópias de segurança</h3><p class="faint">Volte o Arasaka Eurodólar como estava num dia. O estado de agora vira uma cópia antes.</p><div class="blist">${list.map((b) => `<div class="arow"><i class="i i-${b.vault ? "lock" : "history"}"></i><span><b>${dBR(b.name.match(/\d{4}-\d{2}-\d{2}/)[0])}</b><em>${Math.ceil(b.size / 1024)} KB${b.vault ? " · com senha" : ""}</em></span><button class="btn sm" data-rs="${esc(b.name)}" data-v="${b.vault ? 1 : ""}">Voltar esta</button></div>`).join("") || `<p class="faint">Nenhuma cópia ainda.</p>`}</div><div class="modal-actions"><button class="btn" data-n>Fechar</button></div>`);
+  openModal(`<h3>Cópias de segurança</h3><p class="faint">Volte o Tesouro como estava num dia. O estado de agora vira uma cópia antes.</p><div class="blist">${list.map((b) => `<div class="arow"><i class="i i-${b.vault ? "lock" : "history"}"></i><span><b>${dBR(b.name.match(/\d{4}-\d{2}-\d{2}/)[0])}</b><em>${Math.ceil(b.size / 1024)} KB${b.vault ? " · com senha" : ""}</em></span><button class="btn sm" data-rs="${esc(b.name)}" data-v="${b.vault ? 1 : ""}">Voltar esta</button></div>`).join("") || `<p class="faint">Nenhuma cópia ainda.</p>`}</div><div class="modal-actions"><button class="btn" data-n>Fechar</button></div>`);
   box.querySelector("[data-n]").onclick = closeModal;
   $$("[data-rs]", box).forEach((b) => (b.onclick = guard(async () => {
     const name = b.dataset.rs;
@@ -518,8 +518,8 @@ function csvOf(w, filter) {
 function reportHtml(w) {
   const s = Fin.monthSummary(w, S.month), t = Fin.totals(w), dre = isBiz(w) ? Fin.dre(w, S.month, S.month) : null;
   return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>${esc(w.name)} · ${esc(Fin.monthName(S.month))}</title>
-<style>body{font:14px system-ui,Segoe UI,sans-serif;max-width:820px;margin:30px auto;color:#111}h1{margin:0}h2{margin-top:28px;font-size:16px;border-bottom:2px solid #ff0000;padding-bottom:4px}table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}.k{display:flex;gap:12px}.k div{flex:1;border:1px solid #ddd;border-radius:10px;padding:10px}.k b{display:block;font-size:20px}.neg{color:#b91c1c}.pos{color:#0f766e}@media print{body{margin:0}}</style>
-<h1>${esc(w.name)}</h1><p>Relatório de ${esc(Fin.monthName(S.month))} · gerado em ${dBR(today())} pelo Arasaka Eurodólar</p>
+<style>body{font:14px system-ui,Segoe UI,sans-serif;max-width:820px;margin:30px auto;color:#111}h1{margin:0}h2{margin-top:28px;font-size:16px;border-bottom:2px solid #c98420;padding-bottom:4px}table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}.k{display:flex;gap:12px}.k div{flex:1;border:1px solid #ddd;border-radius:10px;padding:10px}.k b{display:block;font-size:20px}.neg{color:#b91c1c}.pos{color:#0f766e}@media print{body{margin:0}}</style>
+<h1>${esc(w.name)}</h1><p>Relatório de ${esc(Fin.monthName(S.month))} · gerado em ${dBR(today())} pelo Tesouro</p>
 <div class="k"><div>${isBiz(w) ? "Faturamento" : "Receitas"}<b class="pos">${brl(s.income)}</b></div><div>Despesas<b class="neg">${brl(s.expense)}</b></div><div>Resultado<b class="${s.result < 0 ? "neg" : "pos"}">${brl(s.result)}</b></div><div>Saldo nas contas<b>${brl(t.cash)}</b></div></div>
 ${dre ? `<h2>DRE simplificado</h2><table>${[["Receita bruta", "receita"], ["(−) Impostos", "impostos"], ["Receita líquida", "liquida"], ["(−) Custos", "custos"], ["Lucro bruto", "bruto"], ["(−) Pessoal", "pessoal"], ["(−) Outras despesas", "despesas"], ["Lucro", "lucro"]].map(([l, k]) => `<tr><td>${l}</td><td class="n">${brl(dre[k])}</td></tr>`).join("")}</table>` : ""}
 <h2>Despesas por categoria</h2><table>${s.cats.map((c) => `<tr><td>${esc(c.cat.name)}</td><td class="n">${brl(c.value)}</td><td class="n">${s.expense ? Math.round((c.value / s.expense) * 100) : 0}%</td></tr>`).join("")}</table>
@@ -577,7 +577,7 @@ $("#content").addEventListener("click", guard(async (e) => {
     case "report-html": { const f = await call("save-file", reportHtml(w), `${w.name} ${S.month}.html`, "html"); if (f) { toast("Relatório salvo: abra e use Ctrl+P para PDF", "ok"); call("show-file", f); } return; }
     case "new-bill": return txEditor(null, { paid: false, date: Fin.addDays(today(), 7) });
     case "das": return txEditor(null, { desc: "DAS MEI", paid: false, date: `${Fin.ym(today())}-20`, cat: (Fin.catByName(w, "impostos", "out") || {}).id, amount: 0 });
-    case "new-card": return accDlg({ name: "", kind: "card", closeDay: 1, dueDay: 10, color: "#ff0000" });
+    case "new-card": return accDlg({ name: "", kind: "card", closeDay: 1, dueDay: 10, color: "#8b5cf6" });
     case "new-acc": return accDlg();
     case "new-cat": return catDlg();
     case "new-goal": return goalDlg();
